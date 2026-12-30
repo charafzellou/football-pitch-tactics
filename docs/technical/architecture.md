@@ -93,7 +93,7 @@ football-pitch-tactics/
 | `tactics.ts` | The four formations and their modifiers |
 | `calendar.ts` | Round-robin pairings and round-based fixture dates |
 | `matchday-ai.ts` | Headless AI-vs-AI resolution, shared fitness settlement |
-| `standings.ts` | League table computation |
+| `standings.ts` | League table computation from played fixtures |
 | `season.ts` | Season completion detection and the rollover transaction |
 | `progression.ts` | Ageing, development, retirement, youth intake, valuation |
 | `economy.ts` | Reputation, stadium, wages, ticketing, attendance, prize money, the commercial pool and its parts, running costs, capital prices |
@@ -124,6 +124,8 @@ football-pitch-tactics/
 5. On the server, `server/middleware/save-context.ts` runs first on every request: it reads the `fpt_save` cookie, looks up the matching `game` row, and sets `event.context.gameId`. No cookie or an unrecognised token leaves `event.context.gameId` unset — the route itself decides whether that is a 404 (`requireSave`) or a legitimate "nothing yet" (`activeSave` returning `null`, e.g. before a save exists).
 6. **Nitro handler** imports `db` from `server/db/index.ts` (a Drizzle client pointing at `db.sqlite`) and calls `activeSave(event)` / `requireSave(event)` / `requireActiveManager(event)` (`server/core/save.ts`) to resolve *this request's* save from `event.context.gameId`, never `db.query.game.findFirst()` with no filter — that would silently operate on whichever save happens to be first in the table, which is exactly the bug the multi-tenant migration fixed. Routes that mutate the world call `requireActiveManager()`, which `403`s on a dismissed save; several also re-check that the resource they're touching (`team.id`, `match.id`) actually belongs to `gameState.id` before returning or mutating it.
 7. The page renders with the data.
+
+Two read paths are intentionally different. `GET /api/schedule` is scoped to the managed club and drives its Dashboard and Matchday navigation. `GET /api/standings` composes `computeStandings()` with `recentForm()` over every played fixture in the requested league and season, including headless AI results, and returns `teamId` plus `form` on each row. Form is therefore derived data; it does not require a schema column or migration.
 
 ---
 

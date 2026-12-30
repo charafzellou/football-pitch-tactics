@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
 
   const outcome = await resolveOffer({
     offerId,
-    toTeamId: gameState.playerTeamId,
+    teamId: gameState.playerTeamId,
     accept: action === 'accept',
     season: gameState.season,
     round: status?.round ?? 0,

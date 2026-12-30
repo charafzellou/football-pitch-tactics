@@ -25,8 +25,7 @@ import type { GameRow } from './save'
 import { postLedger } from './finance'
 import { nudgeFans, transferReaction } from './board'
 import { postNews } from './news'
-import { MIN_SQUAD_SIZE_TO_SELL, saleBlockedReason } from '#shared/squad-rules'
-export { MIN_SQUAD_SIZE_TO_SELL } from '#shared/squad-rules'
+import { evaluateTransferDeparture } from '#shared/squad-transfer'
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
@@ -83,8 +82,19 @@ export async function settleTransfer(tx: Tx, input: TransferSettlement): Promise
     throw createError({ statusCode: 404, statusMessage: 'Transfer participants not found' })
   }
 
-  if (input.enforceSquadMinimums) {
-    const squad = await tx.query.players.findMany({
+  if (player.teamId !== fromTeamId) {
+    throw createError({ statusCode: 400, statusMessage: 'That player no longer belongs to the selling club' })
+  }
+
+  if (player.retired) {
+    throw createError({ statusCode: 400, statusMessage: 'That player has retired' })
+  }
+
+  // A free agent already sits outside their former club's active squad, so
+  // signing one cannot reduce that club's depth. Every contracted departure,
+  // including one from an AI club, must leave a complete squad behind.
+  if (!player.freeAgent) {
+    const sellingSquad = await tx.query.players.findMany({
       where: and(
         eq(players.teamId, fromTeamId),
         eq(players.retired, 0),
@@ -92,9 +102,14 @@ export async function settleTransfer(tx: Tx, input: TransferSettlement): Promise
       ),
       columns: { id: true, position: true },
     })
-    const blocked = saleBlockedReason(squad, playerId)
-    if (blocked)
-      throw createError({ statusCode: 400, statusMessage: blocked })
+    const eligibility = evaluateTransferDeparture(sellingSquad, playerId)
+
+    if (!eligibility.allowed) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: eligibility.reason ?? 'This transfer would leave the selling club short of players',
+      })
+    }
   }
 
   await tx.update(players)
@@ -128,9 +143,6 @@ export async function settleTransfer(tx: Tx, input: TransferSettlement): Promise
   }
 
   // ---- Reactions, but only to the manager's own business -------------------
-  // Both clubs are clones of the same save (a transfer never crosses saves —
-  // the transfer market and squad searches are always scoped to one save's
-  // teams), so either team's `gameId` identifies which save's board reacts.
   const gameRow = from.gameId !== null
     ? await tx.query.game.findFirst({ where: eq(game.id, from.gameId) })
     : null
@@ -252,15 +264,11 @@ export async function generateTransferOffers(gameRow: GameRow, season: number, r
     ),
   })
 
-  // Selling out of a thin squad should be the manager's decision to seek, not
-  // one the market keeps pressing on them.
-  if (squad.length <= MIN_SQUAD_SIZE_TO_SELL)
-    return 0
-
   const alreadyWanted = new Set(pending.map(offer => offer.playerId))
   const targets = squad
     .filter(player => !alreadyWanted.has(player.id))
-    .filter(player => !saleBlockedReason(squad, player.id))
+    // Do not fill the inbox with offers the squad rules can never permit.
+    .filter(player => evaluateTransferDeparture(squad, player.id).allowed)
     .sort((a, b) => b.skillLevel - a.skillLevel)
     // Interest concentrates on the better half of the squad — nobody bids for
     // the twentieth-best player at the club.
@@ -341,8 +349,8 @@ export async function runTransferMarket(gameRow: GameRow, season: number, round:
 
 export interface OfferDecision {
   offerId: number
-  /** The offer must belong to this save's own club — never trust the id alone. */
-  toTeamId: number
+  /** The manager may only answer bids addressed to their own club. */
+  teamId: number
   accept: boolean
   season: number
   round: number
@@ -352,7 +360,7 @@ export async function resolveOffer(decision: OfferDecision): Promise<TransferOut
   const offer = await db.query.transferOffers.findFirst({
     where: and(
       eq(transferOffers.id, decision.offerId),
-      eq(transferOffers.toTeamId, decision.toTeamId),
+      eq(transferOffers.toTeamId, decision.teamId),
       eq(transferOffers.status, 'pending'),
     ),
   })

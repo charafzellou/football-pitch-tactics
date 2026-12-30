@@ -1,4 +1,5 @@
 import { db } from '../../server/db'
+import { recentForm } from '../../server/core/results-server'
 import { computeStandings } from '../../server/core/standings'
 import { activeSave } from '../../server/core/save'
 
@@ -21,5 +22,11 @@ export default defineEventHandler(async (event) => {
   // first season's table forever once a rollover happened.
   const season = Number(query.season) || gameState.season
 
-  return computeStandings(leagueId, season, gameState.id)
+  const table = await computeStandings(leagueId, season, gameState.id)
+  const formByTeam = await recentForm(leagueId, season, table.map(row => row.teamId), gameState.id)
+
+  return table.map(row => ({
+    ...row,
+    form: formByTeam.get(row.teamId) ?? [],
+  }))
 })

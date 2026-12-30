@@ -190,7 +190,7 @@ function revealUpTo(minute: number): { ownInjury: number | null } {
     const type = normalizeEventType(event.eventType)
 
     if (type === 'goal')
-      announceGoal(event)
+      announceGoal(event, playbackIndex.value)
     else if (type === 'yellow' || type === 'red')
       sfx.play('card')
     else if (type === 'substitution')
@@ -203,23 +203,27 @@ function revealUpTo(minute: number): { ownInjury: number | null } {
   return { ownInjury }
 }
 
-function announceGoal(event: MatchEvent) {
+function announceGoal(event: MatchEvent, revealedCount: number) {
   const isHome = event.teamId === homeTeamId.value
   const team = isHome ? homeTeam.value : awayTeam.value
   const isPlayerGoal = Boolean(playerSide.value && event.teamId === ownTeam.value?.id)
+  const stateAfterGoal = anchorState.value
+    ? applyEvents(anchorState.value, allEvents.value.slice(0, revealedCount), event.minute)
+    : null
 
   sfx.play(isPlayerGoal ? 'goal' : 'goalAgainst')
 
-  // `currentMinute` has already advanced before this event is announced, so
-  // `liveState` already includes this goal. Do not add it again here: doing so
-  // made the overlay one goal ahead of the HUD and persisted match state.
+  // Derive the score at this exact event rather than adding to the live HUD.
+  // The HUD already includes every event at `currentMinute`; adding one here
+  // double-counted the goal, while using the event slice also keeps skip-ahead
+  // playback correct when several goals are revealed in one pass.
   goalMoment.value = {
     key: ++goalKey,
     minute: event.minute,
     scorer: playerNameFor(event.playerId),
     teamName: team?.name ?? '—',
-    homeScore: homeScore.value,
-    awayScore: awayScore.value,
+    homeScore: stateAfterGoal?.home.score ?? homeScore.value,
+    awayScore: stateAfterGoal?.away.score ?? awayScore.value,
     isPlayerGoal,
   }
 }
