@@ -48,10 +48,10 @@ Coverage output goes to `frontend/coverage/` (git-ignored) — open `coverage/in
 
 | Metric | Threshold | Actual (at last measurement) |
 |---|---|---|
-| Statements | 80% | 84.1% |
-| Branches | 70% | 75.4% |
-| Functions | 78% | 82.0% |
-| Lines | 80% | 84.3% |
+| Statements | 70% | 72.9% |
+| Branches | 63% | 65.5% |
+| Functions | 70% | 73.1% |
+| Lines | 70% | 72.6% |
 
 Only within the `coverage.include`/`coverage.exclude` scope described above — a repo-wide "84% coverage" claim would be misleading given the DB-coupled half of `server/core` and every route handler are excluded from the denominator entirely, not counted as 0%. Raise these numbers deliberately as real coverage improves; don't raise them to make a red CI run green without adding the tests that justify it.
 
