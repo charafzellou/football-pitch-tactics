@@ -179,6 +179,18 @@ Free-agent signings bypass the departure check: the player had already left his 
 | Transfer breaches a squad floor | Server returns `400` with every breached minimum and the resulting count |
 | Manager has been dismissed | `requireActiveManager()` returns `403 "You were dismissed. This save is closed."` |
 
+The position floors are checked against the **post-sale** squad, using the
+normalized position aliases shared with lineup selection. Injured players still
+count as squad members until they are retired or released. The complete policy
+lives in `frontend/shared/squad-rules.ts` and is checked inside the transfer
+transaction, so a stale browser or two simultaneous sale requests cannot bypass
+the limits. A blocked sale returns HTTP 400 and the Team page shows a `Sale
+blocked` toast explaining the applicable minimum and projected remaining count.
+
+The same rule applies when accepting an AI bid. New AI offers are not generated
+for players whose departure would violate the floor, and an older pending offer
+is rechecked when accepted.
+
 ---
 
 ## Offers for Your Players

@@ -14,8 +14,8 @@ import { evaluateTransferDeparture } from '#shared/squad-transfer'
  * all. Offers are now generated on matchdays by `runTransferMarket()`; this is
  * where they surface.
  */
-export default defineEventHandler(async () => {
-  const gameState = await activeSave()
+export default defineEventHandler(async (event) => {
+  const gameState = await activeSave(event)
   if (!gameState)
     return []
 
@@ -42,7 +42,7 @@ export default defineEventHandler(async () => {
       columns: { id: true, position: true },
     }),
     db.query.teams.findMany({ where: inArray(teams.id, offers.map(offer => offer.fromTeamId)) }),
-    getSeasonStatus(),
+    getSeasonStatus(gameState),
   ])
 
   const playerById = new Map(offeredPlayers.map(player => [player.id, player]))

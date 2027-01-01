@@ -474,6 +474,9 @@ const columns = [
           <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-3.5 shrink-0" />
           {{ saleDepthWarning }}
         </p>
+        <p class="app-muted-text mt-3 text-[11px]">
+          Minimum squad after a sale: 2 GK · 5 DEF · 5 MID · 2 FW · 16 players total.
+        </p>
       </template>
     </AppConfirmModal>
 

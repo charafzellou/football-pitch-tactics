@@ -1,3 +1,8 @@
+# AI Development files
+_bmad*
+.agents
+.hermes
+
 # Local env files
 .env
 .env.*
