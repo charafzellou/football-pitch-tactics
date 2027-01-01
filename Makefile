@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-include .env
+-include .env
 
 help:
 	@echo "FOOTBALL PITCH TACTICS - Available commands:"
@@ -24,9 +24,8 @@ help:
 setup:
 	@echo "Setting up the project..."
 	@curl -fsSL https://bun.sh/install | bash
-	@rm -rf frontend/node_modules frontend/bun.lock
+	@rm -rf frontend/node_modules
 	@rm -rf frontend/.data frontend/.nuxt frontend/.output
-	@rm -f frontend/db.sqlite*
 	@bun install --cwd frontend/
 	@bun run --cwd frontend/ db:setup
 
@@ -35,7 +34,6 @@ setup:
 frontend-run:
 	@echo "Running frontend..."
 	@rm -rf frontend/.data frontend/.nuxt frontend/.output
-	@rm -f frontend/db.sqlite*
 	@bun run --cwd frontend/ db:setup
 	@bun run --cwd frontend/ dev
 
