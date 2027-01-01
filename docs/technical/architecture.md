@@ -32,13 +32,13 @@ Every visitor's save lives in the same SQLite file, distinguished by `game_id`. 
 |---|---|---|---|
 | Runtime | Bun | latest | Package manager and JS runtime |
 | Framework | Nuxt | ^4.5.2 | Full-stack Vue meta-framework |
-| UI | Nuxt UI | ^3.3.7 | Component library (built on Tailwind v4 + Radix) |
-| State | Pinia | ^3.0.4 | Client-side store for game/team/league state |
+| UI | Nuxt UI | ^4.11.0 | Component library (built on Tailwind v4 + Radix) |
+| State | Pinia | ^4.0.3 | Client-side store for game/team/league state |
 | Styling | Tailwind CSS | v4 (via Nuxt UI) | Utility classes + CSS-first theme |
 | Database | SQLite (libsql) | via @libsql/client | Local file-based relational database |
 | ORM | Drizzle ORM | ^0.45.2 | Type-safe query builder + schema definition |
 | Icons | Lucide (iconify) | @iconify-json/lucide ^1.2 | SVG icon set |
-| Fakes | @faker-js/faker | ^9.9.0 | Generating seed data |
+| Fakes | @faker-js/faker | ^10.6.0 | Generating seed data |
 
 ---
 
@@ -50,7 +50,6 @@ football-pitch-tactics/
 ├── Dockerfile                  # Multi-stage build for the Nuxt app
 ├── Makefile                    # Convenience targets (dev, build, db:setup)
 ├── LICENSE                     # GNU AGPL v3
-├── dataset/                    # Raw CSV data (Premier League reference)
 ├── docs/                       # This documentation folder
 └── frontend/                   # Entire application lives here
     ├── nuxt.config.ts           # Nuxt configuration
