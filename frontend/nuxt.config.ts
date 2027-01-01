@@ -25,7 +25,7 @@ export default defineNuxtConfig({
             title: "Football Pitch Tactics",
             meta: [
                 { name: "viewport", content: "width=device-width, initial-scale=1" },
-                { name: "description", content: "Create and share football pitch tactics easily." },
+                { name: "description", content: "Single-player football management game: tactics, matches, transfers and club finances." },
                 { name: "theme-color", content: "#161f2c" },
             ],
             // Applies the saved palette to <html> before the first paint. It has
