@@ -158,7 +158,9 @@ The database is **not** committed to git. Every fresh clone must run `db:setup` 
 ## Production Docker Setup
 
 The `docker-compose.yaml` defines two services:
-- **app**: Nuxt production build (Node) exposing port `8080` internally.
-- **nginx**: Reverse-proxy listening on port `80`, forwarding to the app.
+- **frontend**: the Nuxt production build, run with Node on port `8080`. Its database lives in the `data` volume.
+- **nginx**: reverse proxy on ports `80` and `443`, forwarding to `frontend`. It needs `fullchain.pem` and `privkey.pem` in `nginx/ssl/football-pitch-tactics.com/`.
 
-The `Dockerfile` performs a multi-stage build: install → build → minimal runtime image.
+The `Dockerfile` builds in two stages: install, create and seed the database, and build; then a runtime image holding the build output and the seeded database. The volume is filled from the image only when it is first created, so a later schema change is not applied to an existing volume.
+
+Without certificates, start the game alone with `docker compose up --build frontend`.
