@@ -14,7 +14,7 @@ Playable work in progress, run locally. There is no login: each browser gets its
 - Full league matchdays: other fixtures are simulated, with table and recent form.
 - Transfers, offers, contracts, player development, retirement and youth intake.
 - Club finances: ticketing, sponsors, stadium, facilities, loans, insolvency and a four-season projection.
-- Board expectations, optional sacking (chosen when the game is created), multiple seasons and history.
+- Board expectations, multiple seasons and history. The game can end a save when the board sacks the manager, but the new game screen has no option to turn this on, so it is off.
 - Colour themes and synthesised sound effects.
 
 ## Run locally
